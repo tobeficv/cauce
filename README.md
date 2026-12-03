@@ -19,7 +19,7 @@ Open-Meteo    ──►  pronóstico 24/48 h  ──┘
 
 ## Decisiones que importaron
 
-- **Fuente fea pero confiable > fuente bonita pero inconsistente.** El mapa moderno de la DGA a veces entrega series cortadas (un solo punto de hace 72 h); por eso la ingesta usa DGASAT y el mapa solo se usa para el catálogo de estaciones y los umbrales.
+- **Fuente fea pero confiable > fuente bonita pero inconsistente.** El mapa moderno de la DGA a veces entrega series cortadas (un solo punto de hace 72 h); por eso la ingesta usa DGASAT. Del mapa solo se tomaron una vez el catálogo de estaciones y los umbrales oficiales (`server/data/`). Desde diciembre de 2026 el mapa exige verificación humana (Cloudflare Turnstile): Cauce no intenta saltarla y sigue funcionando con DGASAT + esos datos guardados. Lo único que se perdió son las alertas oficiales masivas del mapa, y la API lo informa (`alertasOficiales: false`).
 - **Evitar falsos positivos.** Los radares de lluvia "ven" lluvia falsa sobre la cordillera y los modelos globales (GloFAS) exageran en ríos chicos: si hay medición DGA, manda la medición.
 - **Nunca callar una falla.** Un dato viejo que parece nuevo es peor que no tener dato.
 

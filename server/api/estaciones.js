@@ -1,4 +1,4 @@
-import { getNetwork, getStation } from '../lib/dga.js';
+import { getNetwork, getStation, AVISO_ALERTAS } from '../lib/dga.js';
 import { summarize } from '../lib/analyze.js';
 
 // GET /api/estaciones?c=08317001-8,08319001-9 → serie de 72 h, umbrales oficiales y tendencia (máx. 6)
@@ -9,20 +9,21 @@ export default async function handler(req, res) {
   try {
     const net = await getNetwork();
     const byCode = new Map(net.stations.map((s) => [s.codigo, s]));
-    const estaciones = [];
-    for (const c of codes) {
+    // Cada consulta al DGASAT tarda ~1 min: van en paralelo (cada una con su propia sesión)
+    const estaciones = await Promise.all(codes.map(async (c) => {
       const st = byCode.get(c);
-      if (!st) { estaciones.push({ codigo: c, error: 'desconocida' }); continue; }
+      if (!st) return { codigo: c, error: 'desconocida' };
       try {
-        estaciones.push(summarize(st, await getStation(st.codigo, st.nombre)));
+        return summarize(st, await getStation(st.codigo));
       } catch (e) {
-        estaciones.push({ codigo: c, nombre: st.nombre, error: String(e.message || e) });
+        return { codigo: c, nombre: st.nombre, error: String(e.message || e) };
       }
-    }
+    }));
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
     res.status(200).json({
       at: Date.now(),
-      alertas: net.stations.filter((s) => s.alerta).map((s) => ({ c: s.codigo, n: s.nombre, lat: s.lat, lon: s.lon, ...s.alerta })),
+      alertasOficiales: net.alertasOficiales,
+      aviso: AVISO_ALERTAS,
       estaciones,
     });
   } catch (e) {

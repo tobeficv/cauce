@@ -3,7 +3,6 @@
 // (mghydro.com, MERIT-Hydro); las estaciones salen del catálogo DGA (data/estaciones.json).
 import { readFileSync } from 'node:fs';
 import { query, PARAM } from './dgasat.js';
-import { getStation } from './dga.js';
 
 const CAT = JSON.parse(readFileSync(new URL('../data/estaciones.json', import.meta.url))).estaciones
   .map(([codigo, nombre, lat, lon, tipo, alt]) => ({ codigo, nombre, lat, lon, tipo, alt }));
@@ -194,15 +193,9 @@ export async function armarZona(lat, lon, cuencas, nombre) {
   const tiene = (s, p) => (series[`${s.codigo}_${p}`] || []).length > 0 || (dudosas.has(s.codigo) && s.tipo.includes(p === PARAM.caudal ? 'F' : 'M'));
   const rios = cand.filter((s) => tiene(s, PARAM.caudal)).slice(0, 5);
   const lluvia = repartir(cand.filter((s) => tiene(s, PARAM.ppt)), 9, lugar);
-  // Umbrales oficiales (mapa SAT; puede fallar → se vigila igual por la velocidad de subida)
-  const umbrales = await Promise.all(rios.map(async (s) => {
-    if (s.codigo in UMB) return UMB[s.codigo];
-    try {
-      const st = await getStation(s.codigo, s.nombre);
-      const u = (st.mediciones || []).find((m) => /caudal/i.test(m.parametro || '') && m.umbrales)?.umbrales;
-      return u && u.azul && u.amarilla && u.roja ? [u.azul, u.amarilla, u.roja] : null;
-    } catch { return null; }
-  }));
+  // Umbrales oficiales guardados del mapa SAT (hoy exige verificación humana). Sin umbral, la
+  // estación se vigila igual por la velocidad de subida del caudal.
+  const umbrales = rios.map((s) => UMB[s.codigo] || null);
   const def = {
     v: 1, n: String(nombre || 'Lugar marcado').slice(0, 40), la: +lat.toFixed(4), lo: +lon.toFixed(4),
     r: rios.map((s, i) => [s.codigo, ...(umbrales[i] || [])]),
