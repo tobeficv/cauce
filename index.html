@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b1016" />
+    <title>Cauce</title>
+  </head>
+  <body>
+    <div id="map"></div>
+
+    <header id="top">
+      <button id="risk" class="glass">
+        <span class="dot"></span>
+        <span class="col"><b id="risk-label">Calculando…</b><small id="place">Buscando tu ubicación</small></span>
+      </button>
+      <button id="locate" class="glass icon" title="Mi ubicación">◎</button>
+    </header>
+
+    <nav id="layers" class="glass">
+      <button data-layer="clouds" class="on">Nubes</button>
+      <button data-precip="radar">Radar</button>
+      <button data-precip="imerg">Lluvia satélite</button>
+      <button data-precip="forecast" class="on">Pronóstico</button>
+    </nav>
+
+    <div id="timeline" class="glass">
+      <button id="play">▶</button>
+      <input id="slider" type="range" min="0" max="0" value="0" />
+      <span id="time">--:--</span>
+    </div>
+
+    <section id="sheet" class="glass">
+      <div class="grip"></div>
+      <div id="sheet-body"><p class="muted">Cargando datos de lluvia y caudal…</p></div>
+    </section>
+
+    <div id="toast"></div>
+    <script src="/runner.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cauce</string>
+    <string name="title_activity_main">Cauce</string>
+    <string name="package_name">com.felipecallejas.cauce</string>
+    <string name="custom_url_scheme">com.felipecallejas.cauce</string>
+</resources>

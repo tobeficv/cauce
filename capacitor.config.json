@@ -1,0 +1,18 @@
+{
+  "appId": "com.felipecallejas.cauce",
+  "appName": "Cauce",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#0b1016" },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "LocalNotifications": { "iconColor": "#5ab4ff" },
+    "BackgroundRunner": {
+      "label": "com.felipecallejas.cauce.check",
+      "src": "runner.js",
+      "event": "checkFlood",
+      "repeat": true,
+      "interval": 15,
+      "autoStart": true
+    }
+  }
+}
